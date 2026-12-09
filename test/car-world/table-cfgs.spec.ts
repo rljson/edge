@@ -37,6 +37,12 @@ describe('carWorldTableCfgs()', () => {
     });
   });
 
+  it('gives the revisions a version column', () => {
+    expect(
+      cfgs.revisions.columns.find((c) => c.key === 'version')?.type,
+    ).toBe('number');
+  });
+
   it('declares the reference columns', () => {
     expect({
       catalogs: refOf('manufacturers', 'catalogsRef'),

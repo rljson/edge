@@ -178,6 +178,7 @@ export const revisionsTableCfg = (): TableCfg => ({
       ['successor', 'string', 'Successor', refTo('catalogs', 'cakes')],
       ['timestamp', 'number', 'Timestamp'],
       ['id', 'string', 'Id'],
+      ['version', 'number', 'Version'],
     ] as EColumnSpec[]
   ).map(columnOf),
   isHead: false,
