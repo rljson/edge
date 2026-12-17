@@ -41,9 +41,10 @@ Thumbs.db
 .gg/*
 !.gg/gg.json
 
-# dna-github
-/doc/guides/
+# dna-readme
+/doc/
 /scripts/
 
 # dna-gg
+/doc/*/guides/
 /CLAUDE.md
