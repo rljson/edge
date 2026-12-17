@@ -403,11 +403,10 @@ export class ECatalogGenerator {
     this.emitter.phaseIs('carIds');
     const sliceIds: SliceIds = this.isFirst(version)
       ? { add: version.carIds }
-      : {
-          base: this.previousSliceRef,
-          add: version.added,
-          remove: version.removed,
-        };
+      : { base: this.previousSliceRef, add: version.added };
+    if (!this.isFirst(version) && version.removed.length > 0) {
+      sliceIds.remove = version.removed;
+    }
     this.previousSliceRef = (await this.emitter.emit('carIds', sliceIds))._hash;
     return this.previousSliceRef;
   }

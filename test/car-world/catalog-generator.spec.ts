@@ -129,9 +129,40 @@ describe('ECatalogGenerator', () => {
       }).toEqual({
         priceBase: prices._hash,
         priceRemove: ['yarant-cars-000005'],
-        priceAdd: ['yarant-cars-000007', 'yarant-cars-000008', 'yarant-cars-000006'],
+        priceAdd: [
+          'yarant-cars-000007',
+          'yarant-cars-000008',
+          'yarant-cars-000006',
+        ],
         brandRemove: undefined,
         brandAdd: ['yarant-cars-000007', 'yarant-cars-000008'],
+      });
+    });
+
+    it('writes no remove when a year removes no car', async () => {
+      const { world } = await generate({
+        catalogs: {
+          carsPerCatalog: 6,
+          revisions: {
+            count: 1,
+            addShare: 0.3,
+            removeShare: 0,
+            changeShare: 0.2,
+          },
+        },
+        layers: { parts: false, cad: false },
+      });
+
+      const [, second] = world.carIds._data as SliceIds[];
+      const [, nextPrices] = world.carPrices._data as Layer[];
+      expect({
+        sliceIdsBase: second.base !== undefined,
+        sliceIdsRemove: 'remove' in second,
+        layerRemove: 'remove' in nextPrices,
+      }).toEqual({
+        sliceIdsBase: true,
+        sliceIdsRemove: false,
+        layerRemove: false,
       });
     });
 
