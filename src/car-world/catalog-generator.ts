@@ -400,6 +400,10 @@ export class ECatalogGenerator {
   // Slice ids, layers, cakes and revisions
 
   private async emitSliceIds(version: EVersionPlan): Promise<string> {
+    if (!this.isFirst(version) && !this.carsChange(version)) {
+      // The same cars: the row of the year before is used again
+      return this.previousSliceRef;
+    }
     this.emitter.phaseIs('carIds');
     const sliceIds: SliceIds = this.isFirst(version)
       ? { add: version.carIds }
@@ -411,6 +415,18 @@ export class ECatalogGenerator {
     return this.previousSliceRef;
   }
 
+  private carsChange(version: EVersionPlan): boolean {
+    return version.added.length > 0 || version.removed.length > 0;
+  }
+
+  private layerChanges(aspect: EAspect, version: EVersionPlan): boolean {
+    return (
+      this.isFirst(version) ||
+      this.carsChange(version) ||
+      this.addedCars(aspect, version).length > 0
+    );
+  }
+
   private async emitLayers(
     version: EVersionPlan,
     sliceRef: string,
@@ -419,6 +435,11 @@ export class ECatalogGenerator {
     const cakeLayers: Record<string, string> = {};
     for (const aspect of this.aspects) {
       const table = aspectTables[aspect].layer;
+      if (!this.layerChanges(aspect, version)) {
+        // The same assignments: the layer of the year before is used again
+        cakeLayers[table] = this.previousLayer[aspect] as string;
+        continue;
+      }
       const layer = this.layerOf(aspect, { version, sliceRef });
       const ref = (await this.emitter.emit(table, layer))._hash;
       cakeLayers[table] = ref;

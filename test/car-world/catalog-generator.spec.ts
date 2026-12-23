@@ -4,7 +4,8 @@
 // Use of this source code is governed by terms that can be
 // found in the LICENSE file in the root of this package.
 
-import type { Cake, Layer, Revision, SliceIds } from '@rljson/rljson';
+import { BaseValidator } from '@rljson/rljson';
+import type { Cake, Layer, Revision, Rljson, SliceIds } from '@rljson/rljson';
 import { describe, expect, it } from 'vitest';
 
 import { ECatalogGenerator } from '../../src/car-world/catalog-generator.ts';
@@ -163,6 +164,90 @@ describe('ECatalogGenerator', () => {
         sliceIdsBase: true,
         sliceIdsRemove: false,
         layerRemove: false,
+      });
+    });
+
+    describe('with four model years', () => {
+      const yearsWith = (shares: {
+        addShare: number;
+        removeShare: number;
+        changeShare: number;
+      }) =>
+        generate({
+          catalogs: { carsPerCatalog: 10, revisions: { count: 3, ...shares } },
+          layers: {
+            parts: { depth: 1, fanOut: 2, sharing: 'perModel' },
+            cad: { depth: 1, fanOut: 2, sharing: 'perModel' },
+          },
+        });
+
+      const errorsOf = (world: ECarWorld) =>
+        new BaseValidator().validateSync(world as unknown as Rljson);
+
+      const rowsOf = (world: ECarWorld) => ({
+        catalogs: world.catalogs._data.length,
+        carIds: world.carIds._data.length,
+        carPrices: world.carPrices._data.length,
+        carBrands: world.carBrands._data.length,
+      });
+
+      for (const [name, shares, rows] of [
+        [
+          'cars are added and removed',
+          { addShare: 0.2, removeShare: 0.2, changeShare: 0.2 },
+          { catalogs: 4, carIds: 4, carPrices: 4, carBrands: 4 },
+        ],
+        [
+          'cars are only added',
+          { addShare: 0.2, removeShare: 0, changeShare: 0 },
+          { catalogs: 4, carIds: 4, carPrices: 4, carBrands: 4 },
+        ],
+        [
+          'cars are only removed',
+          { addShare: 0, removeShare: 0.2, changeShare: 0 },
+          { catalogs: 4, carIds: 4, carPrices: 4, carBrands: 4 },
+        ],
+        [
+          'only prices change',
+          { addShare: 0, removeShare: 0, changeShare: 0.2 },
+          { catalogs: 4, carIds: 1, carPrices: 4, carBrands: 1 },
+        ],
+        [
+          'nothing changes',
+          { addShare: 0, removeShare: 0, changeShare: 0 },
+          { catalogs: 4, carIds: 1, carPrices: 1, carBrands: 1 },
+        ],
+      ] as const) {
+        it(`writes valid data and no row twice when ${name}`, async () => {
+          const { world } = await yearsWith(shares);
+          expect(errorsOf(world)).toEqual({ hasErrors: false });
+          expect(rowsOf(world)).toEqual(rows);
+        });
+      }
+
+      it('uses the rows of the year before again', async () => {
+        const { world } = await yearsWith({
+          addShare: 0,
+          removeShare: 0,
+          changeShare: 0.2,
+        });
+        const [ids] = world.carIds._data as SliceIds[];
+        const [brands] = world.carBrands._data as Layer[];
+        const prices = world.carPrices._data as Layer[];
+        const cakes = world.catalogs._data as Cake[];
+        expect(cakes.map((cake) => cake.sliceIdsRow)).toEqual(
+          cakes.map(() => ids._hash),
+        );
+        expect(cakes.map((cake) => cake.layers.carBrands)).toEqual(
+          cakes.map(() => brands._hash),
+        );
+        expect(prices.map((layer) => layer.base)).toEqual([
+          undefined,
+          ...prices.slice(0, 3).map((layer) => layer._hash),
+        ]);
+        expect(prices.map((layer) => keysOf(layer.add).length)).toEqual([
+          10, 2, 2, 2,
+        ]);
       });
     });
 

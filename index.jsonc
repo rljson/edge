@@ -23,7 +23,7 @@
   "interfaces": {
     // "<repo-a>": "why / API"
     "uses": {
-      "rljson": "types (Layer, Cake, SliceIds, Tree, Revision, TableCfg), createXTableCfg helpers",
+      "rljson": "types (Layer, Cake, SliceIds, Tree, Revision, TableCfg), createXTableCfg helpers; test: BaseValidator",
       "hash": "hsh/hip to hash rows and tables",
       "json": "Json types"
     },
@@ -31,6 +31,7 @@
     // "<repo-b>": "why / API"
     "usedBy": {
       "rljson.github.io": "tutorials of the section »Generate Rljson«",
+      "uploader": "test: Edge.generate, catalogs over several model years",
       "uikit": "planned: fixtures from the tiny preset"
     }
   }

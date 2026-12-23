@@ -125,8 +125,8 @@ Manufacturers              components  manufacturers   (the entry point)
 ```
 
 - Every model year of a catalog is a cake of its own. Its slice ids and
-  layers build on the year before with `base`, `add` and `remove`, and a
-  revision links the two cakes.
+  layers build on the year before with `base`, `add` and `remove`; what did
+  not change is used again. A revision links the two cakes.
 - A bill of materials reaches up to four levels below the car. Levels 1 to
   3 belong to a variant, level 4 is a pool of standard parts every bill
   shares. A CAD scene is a tree of groups and meshes, and a mesh refers to

@@ -127,8 +127,9 @@ Manufacturers              components  manufacturers   (der Einstieg)
 ```
 
 - Jedes Modelljahr eines Katalogs ist ein eigener Cake. Seine Slice-Ids und
-  Layer bauen mit `base`, `add` und `remove` auf dem Vorjahr auf, und eine
-  Revision verknüpft die beiden Cakes.
+  Layer bauen mit `base`, `add` und `remove` auf dem Vorjahr auf; was sich
+  nicht geändert hat, wird wiederverwendet. Eine Revision verknüpft die
+  beiden Cakes.
 - Eine Stückliste reicht bis zu vier Ebenen unter das Fahrzeug. Die Ebenen
   1 bis 3 gehören zu einer Variante, Ebene 4 ist ein Pool von Normteilen,
   den alle Stücklisten teilen. Eine CAD-Szene ist ein Baum aus Gruppen und

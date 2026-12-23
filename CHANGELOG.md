@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Unchanged rows are used again
+
+- A model year with the same cars as the year before uses its slice ids row
+  again, and every layer without changes too. Before, it wrote rows with a
+  `base` that added and removed nothing.
+
 ### A version column on the revisions
 
 - The table `revisions` of the car world has the optional number column
