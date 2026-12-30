@@ -8,6 +8,7 @@ import type { JsonValueType } from '@rljson/json';
 import {
   createCakeTableCfg,
   createLayerTableCfg,
+  createRevisionsTableCfg,
   createSliceIdsTableCfg,
   createTreesTableCfg,
 } from '@rljson/rljson';
@@ -166,27 +167,6 @@ export const partsTableCfg = (): TableCfg =>
   ]);
 
 // .............................................................................
-/** Returns the configuration of the revisions table */
-export const revisionsTableCfg = (): TableCfg => ({
-  key: 'revisions',
-  type: 'revisions',
-  columns: (
-    [
-      hashColumn,
-      ['table', 'string', 'Table'],
-      ['predecessor', 'string', 'Predecessor', refTo('catalogs', 'cakes')],
-      ['successor', 'string', 'Successor', refTo('catalogs', 'cakes')],
-      ['timestamp', 'number', 'Timestamp'],
-      ['id', 'string', 'Id'],
-      ['version', 'number', 'Version'],
-    ] as EColumnSpec[]
-  ).map(columnOf),
-  isHead: false,
-  isRoot: false,
-  isShared: true,
-});
-
-// .............................................................................
 /** Returns the configuration of the tableCfgs table itself */
 export const tableCfgsTableCfg = (): TableCfg => ({
   key: 'tableCfgs',
@@ -226,6 +206,6 @@ export const carWorldTableCfgs = (): Record<ECarWorldTableKey, TableCfg> => ({
   carParts: createLayerTableCfg('carParts'),
   carCad: createLayerTableCfg('carCad'),
   catalogs: createCakeTableCfg('catalogs'),
-  revisions: revisionsTableCfg(),
+  revisions: createRevisionsTableCfg(),
   manufacturers: manufacturersTableCfg(),
 });

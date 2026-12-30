@@ -4,7 +4,10 @@
 // Use of this source code is governed by terms that can be
 // found in the LICENSE file in the root of this package.
 
-import { throwOnInvalidTableCfg } from '@rljson/rljson';
+import {
+  createRevisionsTableCfg,
+  throwOnInvalidTableCfg,
+} from '@rljson/rljson';
 import { describe, expect, it } from 'vitest';
 
 import { carWorldTableCfgs, carWorldTableKeys } from '../../src/index.ts';
@@ -37,10 +40,8 @@ describe('carWorldTableCfgs()', () => {
     });
   });
 
-  it('gives the revisions a version column', () => {
-    expect(
-      cfgs.revisions.columns.find((c) => c.key === 'version')?.type,
-    ).toBe('number');
+  it('takes the definition of the revisions from rljson', () => {
+    expect(cfgs.revisions).toEqual(createRevisionsTableCfg());
   });
 
   it('declares the reference columns', () => {
@@ -49,13 +50,11 @@ describe('carWorldTableCfgs()', () => {
       headquarters: refOf('manufacturers', 'headquartersRef'),
       subParts: refOf('parts', 'subPartRefs'),
       owner: refOf('workshops', 'ownerRef'),
-      successor: refOf('revisions', 'successor'),
     }).toEqual({
       catalogs: { tableKey: 'catalogs', type: 'cakes' },
       headquarters: { tableKey: 'addresses', type: 'components' },
       subParts: { tableKey: 'parts', type: 'components' },
       owner: { tableKey: 'persons', type: 'components' },
-      successor: { tableKey: 'catalogs', type: 'cakes' },
     });
   });
 
@@ -68,7 +67,6 @@ describe('carWorldTableCfgs()', () => {
       'prices',
       'brands',
       'parts',
-      'revisions',
       'manufacturers',
     ] as const;
     const columns = own.flatMap((key) => cfgs[key].columns);

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### The definition of the revisions comes from rljson
+
+- The table `revisions` takes `createRevisionsTableCfg()` of
+  `@rljson/rljson`: it is root and head instead of shared, and
+  `predecessor` and `successor` no longer declare a reference to
+  `catalogs`. `revisionsTableCfg()` is gone. The rows and their hashes are
+  unchanged.
+
 ### Unchanged rows are used again
 
 - A model year with the same cars as the year before uses its slice ids row
